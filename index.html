@@ -159,7 +159,13 @@ input[type="file"]#imageInput{display:none;}
       <div class="field" style="margin-top:12px;">
         <label>Gemini APIキー（オプション）</label>
         <input type="password" id="geminiKey" placeholder="AIzaSy...">
-        <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;">※ 複数AI評価を使う場合のみ入力してください</div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>ChatGPT APIキー（オプション）</label>
+        <input type="password" id="chatgptKey" placeholder="sk-proj-...">
+      </div>
+      <div style="font-size:0.7rem;color:var(--muted);margin-top:8px;background:var(--bg);padding:8px;border-radius:4px;">
+        💡 複数AI評価を使う場合のみ、使いたいAIのキーを入力してください。
       </div>
       <p class="err" id="err1">※ Claude APIキーを入力してください</p>
       <button class="btn btn-primary" id="btn1">次へ →</button>
@@ -432,9 +438,15 @@ input[type="file"]#imageInput{display:none;}
         </div>
 
         <!-- Gemini評価 -->
-        <div style="background:var(--bg);border-radius:8px;padding:14px;">
+        <div style="background:var(--bg);border-radius:8px;padding:14px;margin-bottom:12px;">
           <div style="font-size:0.8rem;font-weight:700;color:#34a853;margin-bottom:8px;">🌐 Gemini の評価</div>
-          <div id="page5GeminiEval" style="font-size:0.78rem;color:var(--text);line-height:1.6;">（Gemini APIキー取得後に実装）</div>
+          <div id="page5GeminiEval" style="font-size:0.78rem;color:var(--text);line-height:1.6;"></div>
+        </div>
+
+        <!-- ChatGPT評価 -->
+        <div style="background:var(--bg);border-radius:8px;padding:14px;">
+          <div style="font-size:0.8rem;font-weight:700;color:#10a37f;margin-bottom:8px;">💬 ChatGPT の評価</div>
+          <div id="page5ChatGPTEval" style="font-size:0.78rem;color:var(--text);line-height:1.6;"></div>
         </div>
       </div>
 
@@ -448,7 +460,7 @@ input[type="file"]#imageInput{display:none;}
 </div>
 
 <script>
-var apiKey='',geminiKey='',clientBusiness='',clientRequirement='',clientBudget='',clientPeriod='';
+var apiKey='',geminiKey='',chatgptKey='',clientBusiness='',clientRequirement='',clientBudget='',clientPeriod='';
 var myExperience='',myAchievements='',myApproach='';
 var selectedGenre='',genreDetails={};
 var proposals=[],currentProposal=0;
@@ -1036,6 +1048,12 @@ document.getElementById('btn1').onclick=function(){
     localStorage.setItem('geminiKey',geminiKey);
   }
 
+  var ckey=document.getElementById('chatgptKey').value.trim();
+  if(ckey){
+    chatgptKey=ckey;
+    localStorage.setItem('chatgptKey',chatgptKey);
+  }
+
   localStorage.setItem('apiKey',apiKey);
   document.getElementById('err1').style.display='none';
   goTo(2);
@@ -1435,6 +1453,11 @@ function evaluateProposal(){
   if(geminiKey){
     evaluateWithGemini();
   }
+
+  // ChatGPT キーがあれば ChatGPT で評価
+  if(chatgptKey){
+    evaluateWithChatGPT();
+  }
 }
 
 function evaluateWithClaude(){
@@ -1473,6 +1496,48 @@ function evaluateWithClaude(){
     }
   }).catch(function(err){
     document.getElementById('page5ClaudeEval').textContent='エラー：'+err.message;
+  });
+}
+
+function evaluateWithChatGPT(){
+  if(!chatgptKey){
+    document.getElementById('page5ChatGPTEval').textContent='ChatGPT APIキーが設定されていません';
+    return;
+  }
+
+  var evaluationPrompt='以下の提案文を、以下の視点から評価してください。JSON形式で返してください。\n\n【提案文】\n'+proposals[currentProposal].proposal+'\n\n【評価視点】\n1. 説得力：クライアントを納得させる力\n2. 実現可能性：実装できるか、現実的か\n3. カスタマイズ度：クライアント特有のニーズへの対応度\n4. 信頼性：提案者の信頼性を感じさせるか\n\n以下のJSON形式で返してください：\n{\n  "summary":"1文での全体評価",\n  "strengths":"強み（3つまで）",\n  "improvements":"具体的な改善提案"\n}';
+
+  fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+chatgptKey
+    },
+    body:JSON.stringify({
+      model:'gpt-4o',
+      messages:[{role:'user',content:evaluationPrompt}],
+      temperature:0.7,
+      max_tokens:800
+    })
+  }).then(function(res){return res.json();}).then(function(data){
+    if(data.error){
+      throw new Error(data.error.message||'ChatGPT API エラー');
+    }
+
+    var text='';
+    if(data.choices && data.choices[0] && data.choices[0].message){
+      text=data.choices[0].message.content;
+    }
+
+    try{
+      var clean=text.replace(/```json|```/g,'').trim();
+      var eval=JSON.parse(clean);
+      document.getElementById('page5ChatGPTEval').textContent='📌 '+eval.summary+'\n\n強み:\n'+eval.strengths+'\n\n改善提案:\n'+eval.improvements;
+    }catch(e){
+      document.getElementById('page5ChatGPTEval').textContent=text;
+    }
+  }).catch(function(err){
+    document.getElementById('page5ChatGPTEval').textContent='エラー：'+err.message;
   });
 }
 
@@ -1575,6 +1640,9 @@ window.onload=function(){
 
   var savedGemini=localStorage.getItem('geminiKey');
   if(savedGemini)document.getElementById('geminiKey').value=savedGemini;
+
+  var savedChatGPT=localStorage.getItem('chatgptKey');
+  if(savedChatGPT)document.getElementById('chatgptKey').value=savedChatGPT;
 
   // 保存された経験レベルを復元
   var savedLevels=localStorage.getItem('experienceLevels');
