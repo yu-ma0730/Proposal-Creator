@@ -230,59 +230,7 @@ input[type="file"]#imageInput{display:none;}
 
       <div class="card-desc" style="margin-top:12px;">クライアント情報とあなたの情報を入力してください</div>
 
-      <div style="font-size:0.85rem;font-weight:700;color:var(--primary);margin-top:16px;">💼 プロフィール選択</div>
-
-      <!-- プロフィール選択タブ -->
-      <div class="proposal-tabs" id="profileTabs" style="margin-bottom:16px;">
-        <button class="tab-btn active" data-tab="tab-existing" onclick="switchProfileTab('tab-existing')">📋 保存済み</button>
-        <button class="tab-btn" data-tab="tab-create" onclick="switchProfileTab('tab-create')">➕ 新規作成</button>
-        <button class="tab-btn" data-tab="tab-manual" onclick="switchProfileTab('tab-manual')">✏️ 手動入力</button>
-      </div>
-
-      <!-- 保存済みプロフィール -->
-      <div id="tab-existing" class="profile-tab-content" style="display:block;">
-        <div class="field" style="margin-bottom:12px;">
-          <label>保存済みプロフィール</label>
-          <select id="profileSelect" style="background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.88rem;padding:10px 12px;transition:border-color 0.2s;width:100%;">
-            <option value="">--- プロフィールを選択 ---</option>
-          </select>
-        </div>
-        <div id="profileActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
-      </div>
-
-      <!-- 新規作成プロフィール -->
-      <div id="tab-create" class="profile-tab-content" style="display:none;background:var(--bg);border-radius:8px;padding:14px;border-left:4px solid var(--primary);">
-        <div class="field" style="margin-bottom:12px;">
-          <label>プロフィール名 *</label>
-          <input type="text" id="newProfileName" placeholder="例：Web開発者、ライター など" style="width:100%;">
-        </div>
-
-        <div class="field" style="margin-bottom:12px;">
-          <label>経験・得意分野 *</label>
-          <textarea id="newProfileExperience" rows="2" placeholder="例：営業支援ツール開発5年、React・Node.js経験 など" style="width:100%;"></textarea>
-        </div>
-
-        <div class="field" style="margin-bottom:12px;">
-          <label>実績・成果事例</label>
-          <textarea id="newProfileAchievements" rows="2" placeholder="例：月間100万ユーザーのサービス開発 など" style="width:100%;"></textarea>
-        </div>
-
-        <div class="field" style="margin-bottom:12px;">
-          <label>得意なアプローチ</label>
-          <textarea id="newProfileApproach" rows="2" placeholder="例：迅速な実装、ユーザーヒアリングを重視 など" style="width:100%;"></textarea>
-        </div>
-
-        <button class="btn btn-secondary" id="btnCreateProfile" style="width:100%;margin-top:8px;">💾 プロフィールを保存</button>
-      </div>
-
-      <!-- 手動入力（プロフィール選択なし） -->
-      <div id="tab-manual" class="profile-tab-content" style="display:none;">
-        <div style="background:#f0f9ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:0.8rem;color:var(--primary);margin-bottom:12px;">
-          💡 プロフィール機能を使わずに、下記フィールドに直接入力してください
-        </div>
-      </div>
-
-      <!-- クライアント情報入力タブ -->
+      <!-- クライアント情報入力タブ （上に移動）-->
       <div class="proposal-tabs" style="margin-bottom:16px;">
         <button class="tab-btn active" data-tab="tab-image" onclick="switchInputTab('tab-image')">📸 画像から抽出</button>
         <button class="tab-btn" data-tab="tab-manual" onclick="switchInputTab('tab-manual')">✏️ 直接入力</button>
@@ -417,6 +365,60 @@ input[type="file"]#imageInput{display:none;}
       <!-- ジャンル別詳細フィールド -->
       <div id="genreDetailsContainer" style="display:none;margin-top:16px;padding:16px;background:var(--bg);border-radius:8px;border-left:4px solid var(--primary);">
         <div id="genreDetailsFields"></div>
+      </div>
+
+      <hr class="divider" style="margin-top:20px;">
+
+      <div style="font-size:0.85rem;font-weight:700;color:var(--primary);margin-top:16px;">💼 プロフィール選択（オプション）</div>
+
+      <!-- プロフィール選択タブ -->
+      <div class="proposal-tabs" id="profileTabs" style="margin-bottom:16px;">
+        <button class="tab-btn active" data-tab="tab-existing" onclick="switchProfileTab('tab-existing')">📋 保存済み</button>
+        <button class="tab-btn" data-tab="tab-create" onclick="switchProfileTab('tab-create')">➕ 新規作成</button>
+        <button class="tab-btn" data-tab="tab-manual" onclick="switchProfileTab('tab-manual')">✏️ 手動入力</button>
+      </div>
+
+      <!-- 保存済みプロフィール -->
+      <div id="tab-existing" class="profile-tab-content" style="display:block;">
+        <div class="field" style="margin-bottom:12px;">
+          <label>保存済みプロフィール</label>
+          <select id="profileSelect" style="background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.88rem;padding:10px 12px;transition:border-color 0.2s;width:100%;">
+            <option value="">--- プロフィールを選択 ---</option>
+          </select>
+        </div>
+        <div id="profileActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+      </div>
+
+      <!-- 新規作成プロフィール -->
+      <div id="tab-create" class="profile-tab-content" style="display:none;background:var(--bg);border-radius:8px;padding:14px;border-left:4px solid var(--primary);">
+        <div class="field" style="margin-bottom:12px;">
+          <label>プロフィール名 *</label>
+          <input type="text" id="newProfileName" placeholder="例：Web開発者、ライター など" style="width:100%;">
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>経験・得意分野 *</label>
+          <textarea id="newProfileExperience" rows="2" placeholder="例：営業支援ツール開発5年、React・Node.js経験 など" style="width:100%;"></textarea>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>実績・成果事例</label>
+          <textarea id="newProfileAchievements" rows="2" placeholder="例：月間100万ユーザーのサービス開発 など" style="width:100%;"></textarea>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>得意なアプローチ</label>
+          <textarea id="newProfileApproach" rows="2" placeholder="例：迅速な実装、ユーザーヒアリングを重視 など" style="width:100%;"></textarea>
+        </div>
+
+        <button class="btn btn-secondary" id="btnCreateProfile" style="width:100%;margin-top:8px;">💾 プロフィールを保存</button>
+      </div>
+
+      <!-- 手動入力（プロフィール選択なし） -->
+      <div id="tab-manual" class="profile-tab-content" style="display:none;">
+        <div style="background:#f0f9ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:0.8rem;color:var(--primary);margin-bottom:12px;">
+          💡 プロフィール機能を使わずに、上記フィールドの「あなたの情報」に直接入力してください
+        </div>
       </div>
 
       <p class="err" id="err2">※ 必須項目を入力してください</p>
