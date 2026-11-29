@@ -192,12 +192,33 @@ input[type="file"]#imageInput{display:none;}
         </div>
       </div>
 
-      <button class="btn btn-primary" id="btn0" style="margin-top:20px;">使い始める →</button>
+      <hr class="divider" style="margin-top:20px;">
+
+      <div style="font-size:0.85rem;font-weight:700;color:var(--primary);margin-top:16px;">🔑 APIキーを設定</div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>Claude APIキー *</label>
+        <input type="password" id="apiKey" placeholder="sk-ant-...">
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>Gemini APIキー（オプション）</label>
+        <input type="password" id="geminiKey" placeholder="AIzaSy...">
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>ChatGPT APIキー（オプション）</label>
+        <input type="password" id="chatgptKey" placeholder="sk-proj-...">
+      </div>
+      <div style="font-size:0.7rem;color:var(--muted);margin-top:8px;background:var(--bg);padding:8px;border-radius:4px;">
+        💡 複数AI評価を使う場合のみ、使いたいAIのキーを入力してください。
+      </div>
+      <p class="err" id="err0">※ Claude APIキーを入力してください</p>
+
+      <button class="btn btn-primary" id="btn0" style="margin-top:16px;">使い始める →</button>
     </div>
   </div>
 
-  <!-- ページ1：APIキー -->
-  <div class="page" id="page1">
+  <!-- ページ1：（削除）APIキーはページ0 に統合 -->
+  <div class="page" id="page1" style="display:none;">
     <div class="card">
       <div class="card-title">APIキーを設定</div>
       <div class="card-desc">Claude APIキーを入力してください。<br>このページ内のみで使用します。</div>
@@ -1123,7 +1144,25 @@ function goTo(n){
 }
 
 document.getElementById('btn0').onclick=function(){
-  goTo(1);
+  var key=document.getElementById('apiKey').value.trim();
+  if(!key){document.getElementById('err0').style.display='block';return;}
+  apiKey=key;
+
+  var gkey=document.getElementById('geminiKey').value.trim();
+  if(gkey){
+    geminiKey=gkey;
+    localStorage.setItem('geminiKey',geminiKey);
+  }
+
+  var ckey=document.getElementById('chatgptKey').value.trim();
+  if(ckey){
+    chatgptKey=ckey;
+    localStorage.setItem('chatgptKey',chatgptKey);
+  }
+
+  localStorage.setItem('apiKey',apiKey);
+  document.getElementById('err0').style.display='none';
+  goTo(2);
 };
 
 document.getElementById('btnBackToHelp').onclick=function(){
@@ -1729,13 +1768,19 @@ document.getElementById('btnAutoRegenerate').onclick=async function(){
 
 window.onload=function(){
   var saved=localStorage.getItem('apiKey');
-  if(saved)document.getElementById('apiKey').value=saved;
+  if(saved){
+    if(document.getElementById('apiKey'))document.getElementById('apiKey').value=saved;
+  }
 
   var savedGemini=localStorage.getItem('geminiKey');
-  if(savedGemini)document.getElementById('geminiKey').value=savedGemini;
+  if(savedGemini){
+    if(document.getElementById('geminiKey'))document.getElementById('geminiKey').value=savedGemini;
+  }
 
   var savedChatGPT=localStorage.getItem('chatgptKey');
-  if(savedChatGPT)document.getElementById('chatgptKey').value=savedChatGPT;
+  if(savedChatGPT){
+    if(document.getElementById('chatgptKey'))document.getElementById('chatgptKey').value=savedChatGPT;
+  }
 
   // 保存された経験レベルを復元
   var savedLevels=localStorage.getItem('experienceLevels');
