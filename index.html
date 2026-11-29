@@ -860,6 +860,36 @@ function clearImage(){
   document.getElementById('extractionResult').classList.remove('show','error');
 }
 
+function resizeImage(base64Data, mediaType, maxWidth=4000, maxHeight=4000){
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.onload=function(){
+      var width=img.width;
+      var height=img.height;
+
+      // リサイズが必要かチェック
+      if(width<=maxWidth && height<=maxHeight){
+        resolve(base64Data);
+        return;
+      }
+
+      // アスペクト比を保持してリサイズ
+      var ratio=Math.min(maxWidth/width, maxHeight/height);
+      var newWidth=Math.floor(width*ratio);
+      var newHeight=Math.floor(height*ratio);
+
+      var canvas=document.createElement('canvas');
+      canvas.width=newWidth;
+      canvas.height=newHeight;
+      var ctx=canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+      resolve(canvas.toDataURL(mediaType, 0.85).split(',')[1]);
+    };
+    img.src='data:'+mediaType+';base64,'+base64Data;
+  });
+}
+
 async function extractFromImage(){
   if(!selectedImage){
     alert('画像を選択してください');
@@ -872,6 +902,9 @@ async function extractFromImage(){
   try{
     var base64=selectedImage.data.split(',')[1];
     var mediaType=selectedImage.type||'image/jpeg';
+
+    // 画像をリサイズ（大きすぎる場合）
+    base64=await resizeImage(base64, mediaType);
 
     var prompt='以下の画像を分析して、クライアント情報をJSON形式で日本語で抽出してください。存在しない情報は「記載なし」と記入してください。\n\n抽出すべき項目：\n1. 事業内容・業種（複数行可、詳細に）\n2. 求めている成果・要件（複数行可、具体的に）\n3. 予算\n4. 期間\n\nJSON形式で以下のように返してください（マークダウンなし）:\n{\n  "business": "事業内容",\n  "requirement": "求めている成果・要件",\n  "budget": "予算",\n  "period": "期間"\n}';
 
